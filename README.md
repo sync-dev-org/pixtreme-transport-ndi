@@ -363,7 +363,7 @@ toolkit recipe, Catch2, and a local description of the licensed NDI SDK.
 The shared recipe archive is verified against its pinned SHA-256, and exported recipe
 revisions must match `cpp/conan.lock`. Core and pixtreme are not compiled.
 Install the pinned tools with `uv tool install conan==2.34.0` and
-`uv tool install ashiba==0.7.1`,
+`uv tool install ashiba==0.8.0`,
 set `NDI_SDK_ROOT`, and prepare test dependencies with
 `ashiba prepare python --purpose test`. ashiba prepares dependencies
 before CMake runs; the shared tools profile supplies locked CMake and Ninja
