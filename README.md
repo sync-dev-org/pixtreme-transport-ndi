@@ -37,7 +37,7 @@ outside this wheel. Use Linux wheels inside WSL2.
 
 The dependency `pixtreme-transport>=0.72.0` installs the transport core, which
 supplies frame types, buffers, worker threads, audio processing, and pixel
-serialization. This module directly depends on `pixtreme>=3.10.0` and uses
+serialization. This module directly depends on `pixtreme>=3.10.1` and uses
 the core's serialization to convert picture colours to the NDI standard
 for their resolution. The core's native ABI must
 match the ABI used to build this module;
@@ -287,7 +287,7 @@ core's send cadence are unchanged.
 
 The wheel installs its CMake package under `pixtreme/transport/ndi/cmake`.
 Use your organization's shared Conan recipes to obtain the core 0.72.0 and
-pixtreme 3.10.0 prebuilt SDKs and retain their Conan lock. The module's native SDK
+pixtreme 3.10.1 prebuilt SDKs and retain their Conan lock. The module's native SDK
 archive is available alongside wheels in the public GitHub Release. Configure with that Conan toolchain and
 `-DCMAKE_BUILD_TYPE=Release` to match the prepared dependencies, set
 `pixtreme-transport-ndi_DIR` to the module's installed CMake directory, call
