@@ -35,9 +35,9 @@ before importing the native binding; pixtreme and the core register their own
 DLL directories. Their DLLs, CUDA runtime, NVIDIA driver and C runtime DLLs stay
 outside this wheel. Use Linux wheels inside WSL2.
 
-The dependency `pixtreme-transport>=0.70.0` installs the transport core, which
+The dependency `pixtreme-transport>=0.71.0` installs the transport core, which
 supplies frame types, buffers, worker threads, audio processing, and pixel
-serialization. This module directly depends on `pixtreme>=3.8.1` and uses
+serialization. This module directly depends on `pixtreme>=3.9.0` and uses
 the core's serialization to convert picture colours to the NDI standard
 for their resolution. The core's native ABI must
 match the ABI used to build this module;
@@ -286,8 +286,8 @@ core's send cadence are unchanged.
 ## C++ integration
 
 The wheel installs its CMake package under `pixtreme/transport/ndi/cmake`.
-Use your organization's shared Conan recipes to obtain the core 0.70.0 and
-pixtreme 3.8.1 prebuilt SDKs and retain their Conan lock. The module's native SDK
+Use your organization's shared Conan recipes to obtain the core 0.71.0 and
+pixtreme 3.9.0 prebuilt SDKs and retain their Conan lock. The module's native SDK
 archive is available alongside wheels in the public GitHub Release. Configure with that Conan toolchain and
 `-DCMAKE_BUILD_TYPE=Release` to match the prepared dependencies, set
 `pixtreme-transport-ndi_DIR` to the module's installed CMake directory, call
@@ -363,7 +363,7 @@ toolkit recipe, Catch2, and a local description of the licensed NDI SDK.
 The shared recipe archive is verified against its pinned SHA-256, and exported recipe
 revisions must match `cpp/conan.lock`. Core and pixtreme are not compiled.
 Install the pinned tools with `uv tool install conan==2.34.0` and
-`uv tool install ashiba==0.12.0`,
+`uv tool install ashiba==0.17.0`,
 set `NDI_SDK_ROOT`, and prepare test dependencies with
 `ashiba prepare python --purpose test`. ashiba prepares dependencies
 before CMake runs; the shared tools profile supplies locked CMake and Ninja
