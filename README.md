@@ -35,9 +35,9 @@ before importing the native binding; pixtreme and the core register their own
 DLL directories. Their DLLs, CUDA runtime, NVIDIA driver and C runtime DLLs stay
 outside this wheel. Use Linux wheels inside WSL2.
 
-The dependency `pixtreme-transport>=0.72.0` installs the transport core, which
+The dependency `pixtreme-transport>=0.78.0` installs the transport core, which
 supplies frame types, buffers, worker threads, audio processing, and pixel
-serialization. This module directly depends on `pixtreme>=3.10.1` and uses
+serialization. This module directly depends on `pixtreme>=3.11.2` and uses
 the core's serialization to convert picture colours to the NDI standard
 for their resolution. The core's native ABI must
 match the ABI used to build this module;
@@ -80,8 +80,11 @@ receiver clock. Each frame has a consecutive capture number and a
 `received_at_ns` observed once when the SDK returns that picture, before image
 conversion. The frame period and image description follow source changes.
 Observed SDK video loss produces a source `unknown` discontinuity; missing
-source positions are not guessed. Caller-buffer overflow remains visible
-through the core's drop records.
+source positions are not guessed. When a sender disconnects, pictures the SDK
+received before the cut stay continuous. The first picture the SDK receives
+after the cut carries the discontinuity. The mark can arrive later if the SDK
+removes pictures without counting them as dropped. Caller-buffer overflow
+remains visible through the core's drop records.
 
 `delay_ms` is an optional nonnegative integer in the SDK `int` range
 (0 through 2147483647). The same value is passed to the SDK video and audio
@@ -115,9 +118,14 @@ mono or different-rate source is converted. Source timestamps establish the
 initial correspondence to video; subsequent PCM positions advance by the
 normalized sample counts. SDK submission jitter and local receipt intervals
 never create gaps or overlaps in a continuous PCM stream. Observed SDK audio
-loss and source format changes begin a new core audio origin. Later missing
-PCM remains pending in the core; the input does not hold pictures for audio
-or generate silence. `audio_synchronized` is true only with usable source
+loss and source format changes begin a new core audio origin. After a sender
+disconnects and reopens, the input keeps pre-disconnect audio at its original
+origin and aligns resumed audio with the first resumed picture, even when that
+audio arrives first. If the SDK removes pictures or audio without counting
+them as dropped, the origin change can occur later and synchronization in that
+interval is not guaranteed. Missing PCM remains pending in the core. The
+input publishes pictures as they arrive and leaves silence generation to the
+core output. `audio_synchronized` is true only with usable source
 timestamp correspondence. Without such correspondence, synchronization is
 not claimed. The core output controls bounded waiting and silence for missing
 PCM.
@@ -286,8 +294,8 @@ core's send cadence are unchanged.
 ## C++ integration
 
 The wheel installs its CMake package under `pixtreme/transport/ndi/cmake`.
-Use your organization's shared Conan recipes to obtain the core 0.72.0 and
-pixtreme 3.10.1 prebuilt SDKs and retain their Conan lock. The module's native SDK
+Use your organization's shared Conan recipes to obtain the core 0.78.0 and
+pixtreme 3.11.2 prebuilt SDKs and retain their Conan lock. The module's native SDK
 archive is available alongside wheels in the public GitHub Release. Configure with that Conan toolchain and
 `-DCMAKE_BUILD_TYPE=Release` to match the prepared dependencies, set
 `pixtreme-transport-ndi_DIR` to the module's installed CMake directory, call
@@ -363,7 +371,7 @@ toolkit recipe, Catch2, and a local description of the licensed NDI SDK.
 The shared recipe archive is verified against its pinned SHA-256, and exported recipe
 revisions must match `cpp/conan.lock`. Core and pixtreme are not compiled.
 Install the pinned tools with `uv tool install conan==2.34.0` and
-`uv tool install ashiba==0.19.0`,
+`uv tool install ashiba==0.21.0`,
 set `NDI_SDK_ROOT`, and prepare test dependencies with
 `ashiba prepare python --purpose test`. ashiba prepares dependencies
 before CMake runs; the shared tools profile supplies locked CMake and Ninja
