@@ -81,10 +81,14 @@ receiver clock. Each frame has a consecutive capture number and a
 conversion. The frame period and image description follow source changes.
 Observed SDK video loss produces a source `unknown` discontinuity; missing
 source positions are not guessed. When a sender disconnects, pictures the SDK
-received before the cut stay continuous. The first picture the SDK receives
-after the cut carries the discontinuity. The mark can arrive later if the SDK
-removes pictures without counting them as dropped. Caller-buffer overflow
-remains visible through the core's drop records.
+received before the cut stay continuous. If the SDK received at least one
+picture before the cut, the first picture it receives after the cut carries
+the discontinuity. If the sender disconnects before the SDK receives any
+picture, the first picture carries no discontinuity for that cut. When the
+receive delay exceeds the time it takes the sender to reconnect, the SDK's
+counts can place the mark on an earlier or later picture. The mark can also
+arrive later if the SDK removes pictures without counting them as dropped.
+Caller-buffer overflow remains visible through the core's drop records.
 
 `delay_ms` is an optional nonnegative integer in the SDK `int` range
 (0 through 2147483647). The same value is passed to the SDK video and audio
@@ -118,22 +122,31 @@ mono or different-rate source is converted. Source timestamps establish the
 initial correspondence to video; subsequent PCM positions advance by the
 normalized sample counts. SDK submission jitter and local receipt intervals
 never create gaps or overlaps in a continuous PCM stream. Observed SDK audio
-loss and source format changes begin a new core audio origin. After a sender
-disconnects and reopens, the input keeps pre-disconnect audio at its original
-origin and aligns resumed audio with the first resumed picture, even when that
-audio arrives first. If the SDK removes pictures or audio without counting
-them as dropped, the origin change can occur later and synchronization in that
-interval is not guaranteed. Missing PCM remains pending in the core. The
-input publishes pictures as they arrive and leaves silence generation to the
-core output. `audio_synchronized` is true only with usable source
+loss and source format changes begin a new core audio origin. Among pictures
+processed after that audio is received, the input starts or reanchors audio on
+the first one for which the audio begins less than half a nominal frame period
+after the picture's timestamp. This is the nearest of those pictures when their
+timestamps follow the declared frame rate. With irregular spacing, the input
+can select a different picture. After a sender disconnects and reopens, the
+input keeps pre-disconnect audio at its original origin and aligns resumed audio
+with the first resumed picture, even when that audio arrives first. When the
+receive delay exceeds the time it takes the sender to reconnect, the SDK's
+counts can place the new audio origin on an earlier or later picture. The origin
+change can also occur later if the SDK removes pictures or audio without
+counting them as dropped. Synchronization in these intervals is not guaranteed.
+Missing PCM remains pending in the core.
+The input publishes pictures as they arrive and leaves silence generation to
+the core output. `audio_synchronized` is true only with usable source
 timestamp correspondence. Without such correspondence, synchronization is
 not claimed. The core output controls bounded waiting and silence for missing
 PCM.
 
-PCM captured before the first picture is retained by the module until that
-picture initializes the core's audio origin. The next receive call submits it
-at its source-derived position before handling a stop request. A returned
-picture's audio reference can remain pending until that submission completes.
+If the sender changes before the first picture, that picture carries the new
+sender's corresponding audio if the SDK can return it without waiting.
+The module retains PCM for the first picture until that picture initializes
+the core's audio origin. The next receive call submits it at its source-derived
+position before handling a stop request. A returned picture's audio reference
+can remain pending until that submission completes.
 
 NDI's 100 ns video timecode is carried as a core source timecode only when it
 can be represented by a displayed hours/minutes/seconds/frame label at the
